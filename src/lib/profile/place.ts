@@ -102,6 +102,20 @@ export function otherSchoolOption(district: DistrictOption): InstitutionOption {
   };
 }
 
+export function otherUniversityOption(region: string): InstitutionOption {
+  return {
+    id: `university-${region}-other`,
+    type: "university",
+    region,
+    districtId: null,
+    name: {
+      uz: "Boshqa universitet",
+      ru: "Другой университет",
+      en: "Other university",
+    },
+  };
+}
+
 const APOSTROPHES = /['‘’`ʻʼ´]/g;
 
 export function searchKey(value: string): string {

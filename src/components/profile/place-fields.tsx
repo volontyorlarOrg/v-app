@@ -21,6 +21,7 @@ import {
   needsInstitution,
   numberedSchoolOption,
   otherSchoolOption,
+  otherUniversityOption,
   schoolNumberQuery,
   sortByLocalName,
   type DistrictOption,
@@ -288,12 +289,18 @@ export function PlaceFields({
     [scopeDistrict, locale],
   );
 
-  const otherSchool = useMemo<SearchSelectOption | null>(() => {
-    if (education !== "school" || !scopeDistrict || schools.status !== "ready")
-      return null;
-    const option = otherSchoolOption(scopeDistrict);
-    return { id: option.id, label: localName(option.name, locale) };
-  }, [education, scopeDistrict, schools.status, locale]);
+  const otherInstitution = useMemo<SearchSelectOption | null>(() => {
+    if (education === "school") {
+      if (!scopeDistrict || schools.status !== "ready") return null;
+      const option = otherSchoolOption(scopeDistrict);
+      return { id: option.id, label: localName(option.name, locale) };
+    }
+    if (education === "university" && value.region) {
+      const option = otherUniversityOption(value.region);
+      return { id: option.id, label: localName(option.name, locale) };
+    }
+    return null;
+  }, [education, scopeDistrict, schools.status, value.region, locale]);
 
   const selectedInstitution =
     picked && picked.id === value.institutionId
@@ -301,7 +308,9 @@ export function PlaceFields({
       : value.institutionId
         ? (institutionOptions.find((option) => option.id === value.institutionId)
             ?.label ??
-          (otherSchool?.id === value.institutionId ? otherSchool.label : null))
+          (otherInstitution?.id === value.institutionId
+            ? otherInstitution.label
+            : null))
         : null;
 
   const chooseRegion = (region: string) => {
@@ -458,7 +467,7 @@ export function PlaceFields({
                 }}
                 filter={filterOption}
                 extra={education === "school" ? numberedSchool : undefined}
-                last={otherSchool}
+                last={otherInstitution}
                 footer={education === "school" ? labels.schoolNumberHint : undefined}
                 status={schoolStatus}
                 invalid={Boolean(errors.institutionId)}

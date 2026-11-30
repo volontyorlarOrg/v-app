@@ -100,6 +100,37 @@ describe("PlaceFields", () => {
     expect(screen.getByText("schoolEmpty")).toBeInTheDocument();
   });
 
+  it("ends the university list with the region's other university", async () => {
+    setup(undefined, { ...value, institutionId: "" });
+
+    await userEvent.click(document.getElementById("p-institutionId")!);
+    const listbox = await screen.findByRole("listbox");
+    expect(
+      within(listbox)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["University OneTashkent city", "Other university"]);
+
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "institutionSearch" }),
+      "nothing like it",
+    );
+    expect(
+      within(screen.getByRole("listbox"))
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Other university"]);
+    expect(screen.getByText("universityEmpty")).toBeInTheDocument();
+  });
+
+  it("names the chosen other university", () => {
+    setup(undefined, { ...value, institutionId: "university-tashkent-city-other" });
+
+    expect(document.getElementById("p-institutionId")).toHaveTextContent(
+      "Other university",
+    );
+  });
+
   it("credits the directory sources beside the institution", () => {
     setup();
 
