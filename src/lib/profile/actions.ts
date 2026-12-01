@@ -53,6 +53,7 @@ export async function confirmPlaceAction(
   const issues = placeIssues({
     region: input.region ?? "",
     districtId: input.districtId ?? "",
+    mahallaId: input.mahallaId ?? "",
     educationType: input.educationType ?? "",
     institutionId: input.institutionId ?? "",
     gradeYear: input.gradeYear,

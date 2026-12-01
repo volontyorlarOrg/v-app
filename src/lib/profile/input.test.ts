@@ -6,7 +6,9 @@ import {
   profileFormSchema,
   profileFormValues,
   profileInputFromFormData,
+  requiredHomeFormSchema,
   requiredPlaceFormSchema,
+  requiredStudyFormSchema,
 } from "@/lib/profile/input";
 
 function form(entries: Record<string, string>): FormData {
@@ -89,6 +91,7 @@ describe("profileFormSchema", () => {
     gradeYear: "",
     region: "",
     districtId: "",
+    mahallaId: "",
     educationType: "",
     institutionId: "",
     languages: [],
@@ -151,9 +154,12 @@ describe("profileFormSchema", () => {
     expect(accepts({ districtId: "Chilonzor" })).toBe(false);
     expect(accepts({ educationType: "gap_year" })).toBe(true);
     expect(accepts({ educationType: "college" })).toBe(false);
+    expect(accepts({ mahallaId: "mahalla-4021" })).toBe(true);
+    expect(accepts({ mahallaId: "mahalla-1726294-other" })).toBe(true);
+    expect(accepts({ mahallaId: "Bunyodkor MFY" })).toBe(false);
   });
 
-  it("requires region, district, education, institution and grade where the place is required", () => {
+  it("requires region, district, mahalla, education, institution and grade where the place is required", () => {
     const issues = (fields: Partial<typeof valid>) => {
       const result = requiredPlaceFormSchema.safeParse({ ...valid, ...fields });
       return result.success ? [] : result.error.issues.map((issue) => issue.path[0]);
@@ -162,10 +168,60 @@ describe("profileFormSchema", () => {
     expect(issues({})).toEqual(["region", "districtId", "educationType"]);
     expect(
       issues({ region: "samarkand", districtId: "1718401", educationType: "school" }),
-    ).toEqual(["institutionId", "gradeYear"]);
+    ).toEqual(["mahallaId", "institutionId", "gradeYear"]);
     expect(
-      issues({ region: "samarkand", districtId: "1718401", educationType: "gap_year" }),
+      issues({
+        region: "samarkand",
+        districtId: "1718401",
+        mahallaId: "mahalla-1718401-other",
+        educationType: "gap_year",
+      }),
     ).toEqual([]);
+  });
+
+  it("asks each registration step only for its own part of the place", () => {
+    const issues = (
+      schema: typeof requiredHomeFormSchema,
+      fields: Partial<typeof valid>,
+    ) => {
+      const result = schema.safeParse({ ...valid, ...fields });
+      return result.success ? [] : result.error.issues.map((issue) => issue.path[0]);
+    };
+
+    expect(issues(requiredHomeFormSchema, {})).toEqual(["region", "districtId"]);
+    expect(
+      issues(requiredHomeFormSchema, { region: "samarkand", districtId: "1718401" }),
+    ).toEqual(["mahallaId"]);
+    expect(
+      issues(requiredHomeFormSchema, {
+        region: "samarkand",
+        districtId: "1718401",
+        mahallaId: "mahalla-4021",
+      }),
+    ).toEqual([]);
+    expect(issues(requiredStudyFormSchema, {})).toEqual(["educationType"]);
+    expect(issues(requiredStudyFormSchema, { educationType: "school" })).toEqual([
+      "institutionId",
+      "gradeYear",
+    ]);
+    expect(issues(requiredStudyFormSchema, { educationType: "gap_year" })).toEqual([]);
+  });
+
+  it("sends the mahalla only with a district, clears an empty one and leaves an absent one alone", () => {
+    expect(
+      placeInputFromFormData(form({ districtId: "1718401", mahallaId: "mahalla-4021" }))
+        .mahallaId,
+    ).toBe("mahalla-4021");
+    expect(
+      placeInputFromFormData(form({ districtId: "1718401", mahallaId: "" })).mahallaId,
+    ).toBeNull();
+    expect(
+      placeInputFromFormData(form({ districtId: "", mahallaId: "mahalla-4021" }))
+        .mahallaId,
+    ).toBeNull();
+    expect(placeInputFromFormData(form({ districtId: "1718401" }))).not.toHaveProperty(
+      "mahallaId",
+    );
   });
 
   it("drops the institution and the grade from a gap year", () => {
@@ -193,6 +249,7 @@ describe("profileFormSchema", () => {
       gradeYear: "",
       region: null,
       districtId: null,
+      mahallaId: null,
       educationType: "university",
       institutionId: "university-q651133",
       languages: ["uz", "ru"],

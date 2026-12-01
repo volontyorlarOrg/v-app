@@ -7,8 +7,10 @@ import { settle, unknownFailure, type Loaded } from "@/lib/api/load.server";
 import {
   districtListSchema,
   institutionListSchema,
+  mahallaListSchema,
   type District,
   type Institution,
+  type Mahalla,
 } from "@/lib/api/schemas";
 import type { InstitutionType } from "@/lib/profile/place";
 
@@ -21,6 +23,15 @@ export const getDistricts = cache(async function getDistricts(): Promise<Distric
   });
   return items;
 });
+
+export async function getMahallas(districtId: string): Promise<Mahalla[]> {
+  const { items } = await api("/directories/mahallas", {
+    query: { districtId },
+    schema: mahallaListSchema,
+    revalidate: DIRECTORY_REVALIDATE_SECONDS,
+  });
+  return items;
+}
 
 export type InstitutionQuery = {
   type: InstitutionType;

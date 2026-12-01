@@ -289,8 +289,12 @@
         "lead": "The first thing an organiser reads."
       },
       "place": {
-        "title": "Where you live and study",
+        "title": "Where you live",
         "lead": "Organisers pick volunteers close to the event."
+      },
+      "study": {
+        "title": "Where you study",
+        "lead": "School, university or a gap year, so organisers know who is applying."
       },
       "contact": {
         "title": "Contact and public links",
@@ -302,7 +306,8 @@
       "welcome": "Welcome",
       "username": "Username",
       "about": "About you",
-      "place": "Where you live and study",
+      "place": "Where you live",
+      "study": "Where you study",
       "contact": "Contact",
       "done": "Ready"
     },
@@ -970,6 +975,14 @@
       "districtSearch": "Search districts",
       "districtEmpty": "No district matches that search.",
       "districtNeedsRegion": "Choose a region first.",
+      "mahalla": "Mahalla",
+      "mahallaPlaceholder": "Choose your mahalla",
+      "mahallaSearch": "Search mahallas",
+      "mahallaEmpty": "No mahalla matches. Choose “Other mahalla” at the end.",
+      "mahallaNeedsDistrict": "Choose your district or city first.",
+      "mahallasLoading": "Loading mahallas…",
+      "mahallasFailed": "Couldn’t load the mahallas. Close the list and try again.",
+      "mahallaPrivate": "Only you and Volontyorlar administrators see your mahalla. It never appears on your public profile.",
       "education": "What are you doing now?",
       "educationTypes": {
         "school": "School",
@@ -1323,7 +1336,7 @@
     "manageTitle": "Your data",
     "intro": "Volontyorlar keeps your account, profile, applications and volunteering record so organisations can work with you. In short:",
     "summary": {
-      "collect": "We collect what you enter and what Telegram or Google share when you sign in: name, contacts, school, region, applications and hours.",
+      "collect": "We collect what you enter and what Telegram or Google share when you sign in: name, contacts, school, region, district and mahalla, applications and hours. Your mahalla stays private: only you and administrators see it.",
       "access": "Every volunteer profile is public, including accounts created before 18 November 2026: anyone can see yours once you have chosen a username. Your name, username, photo, level, XP and participation totals are shown; you choose which optional details to show in Edit profile.",
       "store": "It is stored in Singapore, which Uzbekistan recognises as adequately protecting personal data.",
       "choices": "We never sell your data or show ads, and we tell you whenever an organisation receives your application.",

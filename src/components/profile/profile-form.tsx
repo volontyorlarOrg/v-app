@@ -190,7 +190,14 @@ export function ProfileForm({
       : undefined;
   const placeErrors = Object.fromEntries(
     (
-      ["region", "districtId", "educationType", "institutionId", "gradeYear"] as const
+      [
+        "region",
+        "districtId",
+        "mahallaId",
+        "educationType",
+        "institutionId",
+        "gradeYear",
+      ] as const
     ).map((name) => [name, errorFor(name)]),
   ) as Partial<Record<PlaceFieldName, string>>;
   const control = (name: keyof ProfileFormValues, help?: string) => ({
@@ -272,6 +279,7 @@ export function ProfileForm({
               districts={districts}
               universities={universities}
               initialInstitution={values.institution}
+              initialMahalla={values.mahalla}
               previous={{ city: values.city, school: values.school }}
               locale={locale}
               labels={labels.place}

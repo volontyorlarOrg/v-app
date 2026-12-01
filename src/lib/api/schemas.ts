@@ -248,10 +248,17 @@ export const institutionListSchema = z.object({
   items: z.array(institutionSchema),
 });
 
+export const mahallaSchema = directoryEntrySchema.extend({
+  districtId: z.string(),
+});
+
+export const mahallaListSchema = z.object({ items: z.array(mahallaSchema) });
+
 export type LocalizedName = z.infer<typeof localizedNameSchema>;
 export type DirectoryEntry = z.infer<typeof directoryEntrySchema>;
 export type District = z.infer<typeof districtSchema>;
 export type Institution = z.infer<typeof institutionSchema>;
+export type Mahalla = z.infer<typeof mahallaSchema>;
 
 export const profileSchema = z.object({
   fullName: z.string().default(""),
@@ -262,9 +269,11 @@ export const profileSchema = z.object({
   hometownRegion: z.enum(REGIONS).nullable().default(null),
   city: z.string().default(""),
   districtId: z.string().nullable().default(null),
+  mahallaId: z.string().nullable().default(null),
   educationType: z.enum(EDUCATION_TYPES).nullable().default(null),
   institutionId: z.string().nullable().default(null),
   district: directoryEntrySchema.nullable().default(null),
+  mahalla: directoryEntrySchema.nullable().default(null),
   institution: directoryEntrySchema.nullable().default(null),
   languages: z.array(z.string()).default([]),
   phone: z.string().default(""),

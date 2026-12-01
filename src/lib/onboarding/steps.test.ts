@@ -31,19 +31,22 @@ describe("onboarding steps", () => {
     expect(previousStep("username")).toBe("welcome");
     expect(previousStep("about")).toBe("username");
     expect(previousStep("place")).toBe("about");
+    expect(previousStep("study")).toBe("place");
+    expect(previousStep("contact")).toBe("study");
     expect(previousStep("welcome")).toBeNull();
     expect(previousStep("done")).toBeNull();
   });
 
   it("numbers the form steps from one and counts the completed ones", () => {
-    expect(FORM_STEP_COUNT).toBe(4);
-    expect(FORM_STEPS).toEqual(["username", "about", "place", "contact"]);
-    expect(FORM_STEPS.map(formStepNumber)).toEqual([1, 2, 3, 4]);
+    expect(FORM_STEP_COUNT).toBe(5);
+    expect(FORM_STEPS).toEqual(["username", "about", "place", "study", "contact"]);
+    expect(FORM_STEPS.map(formStepNumber)).toEqual([1, 2, 3, 4, 5]);
     expect(completedFormSteps("welcome")).toBe(0);
     expect(completedFormSteps("username")).toBe(0);
     expect(completedFormSteps("about")).toBe(1);
-    expect(completedFormSteps("contact")).toBe(3);
-    expect(completedFormSteps("done")).toBe(4);
+    expect(completedFormSteps("study")).toBe(3);
+    expect(completedFormSteps("contact")).toBe(4);
+    expect(completedFormSteps("done")).toBe(5);
   });
 
   it("recognises the step kinds", () => {
@@ -69,10 +72,9 @@ describe("onboarding steps", () => {
     }
   });
 
-  it("asks where the volunteer lives and studies in one step, from the directories", () => {
-    expect(PROFILE_STEP_FIELDS.place).toEqual([
-      "region",
-      "districtId",
+  it("asks where the volunteer lives and where they study as two short steps, from the directories", () => {
+    expect(PROFILE_STEP_FIELDS.place).toEqual(["region", "districtId", "mahallaId"]);
+    expect(PROFILE_STEP_FIELDS.study).toEqual([
       "educationType",
       "institutionId",
       "gradeYear",

@@ -176,6 +176,9 @@ async function finishPendingSetup(page: Page) {
   await page.getByRole("button", { name: "District or city" }).click();
   await page.getByRole("combobox", { name: "Search districts" }).fill("chil");
   await page.getByRole("option", { name: "Chilonzor District" }).click();
+  await page.getByRole("button", { name: "Mahalla" }).click();
+  await page.getByRole("option", { name: "Other mahalla" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByText("Gap year", { exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Skip this step" }).click();
@@ -234,7 +237,7 @@ test.describe("welcome flow", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Choose your username" }),
     ).toBeVisible();
-    await expect(page.getByText("Step 1 of 4")).toBeVisible();
+    await expect(page.getByText("Step 1 of 5")).toBeVisible();
     const username = page.getByLabel("Username", { exact: true });
     await expect(username).toHaveValue("");
     await username.fill("Malika_Reads");
@@ -250,15 +253,20 @@ test.describe("welcome flow", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
 
     await expect(
-      page.getByRole("heading", { level: 2, name: "Where you live and study" }),
+      page.getByRole("heading", { level: 2, name: "Where you live" }),
     ).toBeVisible();
+    await expect(page.getByText("Step 3 of 5")).toBeVisible();
     await expect(page.getByRole("link", { name: "Skip for now" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Skip this step" })).toHaveCount(0);
     await expect(page.getByLabel("Hometown region")).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "School" })).toHaveCount(0);
+    await expect(
+      page.getByRole("combobox", { name: "Languages you speak" }),
+    ).toHaveCount(0);
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByText("Choose one to continue.").first()).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: "Where you live and study" }),
+      page.getByRole("heading", { level: 2, name: "Where you live" }),
     ).toBeVisible();
 
     await page.getByLabel("Region you live in").selectOption("tashkent-city");
@@ -268,6 +276,27 @@ test.describe("welcome flow", () => {
       .getByRole("listbox")
       .getByRole("option", { name: "Chilonzor District" })
       .click();
+    await expect(
+      page.getByText(
+        "Only you and Volontyorlar administrators see your mahalla. It never appears on your public profile.",
+      ),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Mahalla" }).click();
+    await page.getByRole("combobox", { name: "Search mahallas" }).fill("bunyod");
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Bunyodkor MFY" })
+      .click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Where you study" }),
+    ).toBeVisible();
+    await expect(page.getByText("Step 4 of 5")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip this step" })).toHaveCount(0);
+    await expect(page.getByLabel("Region you live in")).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByText("Choose one to continue.").first()).toBeVisible();
     await page.getByText("School", { exact: true }).click();
     await page.getByRole("button", { name: "Your school" }).click();
     await page.getByRole("combobox", { name: "Search by name or number" }).fill("212");
@@ -318,6 +347,9 @@ test.describe("welcome flow", () => {
     await expect(page.getByLabel("Region you live in")).toHaveValue("tashkent-city");
     await expect(page.getByRole("button", { name: "District or city" })).toHaveText(
       "Chilonzor District",
+    );
+    await expect(page.getByRole("button", { name: "Mahalla" })).toHaveText(
+      "Bunyodkor MFY",
     );
     await expect(page.getByRole("radio", { name: "School" })).toBeChecked();
     await expect(page.getByRole("button", { name: "Your school" })).toHaveText(
@@ -1781,6 +1813,11 @@ test.describe("opportunities", () => {
       .getByRole("listbox")
       .getByRole("option", { name: "Chilonzor District" })
       .click();
+    await dialog.getByRole("button", { name: "Mahalla" }).click();
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Bunyodkor MFY" })
+      .click();
     await dialog.getByText("School", { exact: true }).click();
     await expect(dialog.getByText("You wrote before: “45-maktab”")).toBeVisible();
     await dialog.getByRole("button", { name: "Your school" }).click();
@@ -1797,6 +1834,7 @@ test.describe("opportunities", () => {
     const details = page.getByRole("main");
     await expect(details.getByText("Chilonzor District")).toBeVisible();
     await expect(details.getByText("School No. 45")).toBeVisible();
+    await expect(details.getByText("Bunyodkor MFY")).toHaveCount(0);
 
     await gotoReady(page, "/opportunities/remote-translation-support");
     await page.getByRole("button", { name: "Apply" }).click();
@@ -1829,6 +1867,11 @@ test.describe("opportunities", () => {
     await page
       .getByRole("listbox")
       .getByRole("option", { name: "Chilonzor District" })
+      .click();
+    await dialog.getByRole("button", { name: "Mahalla" }).click();
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Other mahalla" })
       .click();
     await dialog.getByText("Gap year", { exact: true }).click();
     await expect(dialog.getByLabel("Grade")).toHaveCount(0);
@@ -2827,7 +2870,7 @@ test.describe("the leaderboard username", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Choose your username" }),
     ).toBeVisible();
-    await expect(page.getByText("Step 1 of 4")).toBeVisible();
+    await expect(page.getByText("Step 1 of 5")).toBeVisible();
     await expect(page.getByText("handle", { exact: false })).toHaveCount(0);
   });
 

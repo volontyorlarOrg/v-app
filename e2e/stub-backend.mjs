@@ -94,6 +94,31 @@ const INSTITUTIONS = [
   },
 ];
 
+const MAHALLAS = [
+  {
+    id: "mahalla-4021",
+    districtId: "1726294",
+    name: { uz: "Bunyodkor MFY", ru: "Bunyodkor MFY", en: "Bunyodkor MFY" },
+  },
+  {
+    id: "mahalla-4022",
+    districtId: "1726294",
+    name: { uz: "Qatortol MFY", ru: "Qatortol MFY", en: "Qatortol MFY" },
+  },
+];
+
+function findMahalla(id) {
+  const listed = MAHALLAS.find((item) => item.id === id);
+  if (listed) return listed;
+  const match = /^mahalla-(\d{7})-other$/.exec(id);
+  if (!match || !DISTRICTS.some((item) => item.id === match[1])) return null;
+  return {
+    id,
+    districtId: match[1],
+    name: { uz: "Boshqa mahalla", ru: "Другая махалля", en: "Other mahalla" },
+  };
+}
+
 function numberedSchool(id) {
   const match = /^school-(\d{7})-([1-9]\d{0,2})$/.exec(id);
   if (!match || Number(match[2]) > 399) return null;
@@ -133,6 +158,22 @@ function resolvePlace(body, current) {
         region: district.region,
         city: district.name.uz,
       });
+    }
+  }
+  if (!errors.districtId) {
+    const districtId =
+      patch.districtId !== undefined ? patch.districtId : (current?.districtId ?? null);
+    const districtChanged = districtId !== (current?.districtId ?? null);
+    if (body.mahallaId === undefined) {
+      if (districtChanged) Object.assign(patch, { mahallaId: null, mahalla: null });
+    } else if (!body.mahallaId) {
+      Object.assign(patch, { mahallaId: null, mahalla: null });
+    } else {
+      const mahalla = findMahalla(body.mahallaId);
+      if (!mahalla) errors.mahallaId = ["unknownMahalla"];
+      else if (mahalla.districtId !== districtId)
+        errors.mahallaId = ["mahallaOutsideDistrict"];
+      else Object.assign(patch, { mahallaId: mahalla.id, mahalla: entry(mahalla) });
     }
   }
   if (body.educationType === "gap_year") {
@@ -961,7 +1002,7 @@ function newAccountState(email, fullName) {
 
 const sessions = new Map();
 const legalAdmissions = new Map();
-const LEGAL_VERSION = "2026-11-18";
+const LEGAL_VERSION = "2026-12-01";
 const refreshTokens = new Map();
 const pendingStates = new Set();
 const googleChallenges = new Set();
@@ -1496,6 +1537,17 @@ const server = createServer(async (request, response) => {
 
   if (path === "/directories/districts" && method === "GET") {
     return send(response, 200, { items: DISTRICTS });
+  }
+  if (path === "/directories/mahallas" && method === "GET") {
+    const districtId = url.searchParams.get("districtId") ?? "";
+    if (!/^\d{7}$/.test(districtId))
+      return send(response, 422, {
+        code: "validationFailed",
+        errors: { districtId: ["matches"] },
+      });
+    return send(response, 200, {
+      items: MAHALLAS.filter((item) => item.districtId === districtId),
+    });
   }
   if (path === "/directories/institutions" && method === "GET") {
     const type = url.searchParams.get("type");

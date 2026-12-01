@@ -46,6 +46,8 @@ export type PlaceCheckLabels = {
 export type PlaceCheckProfile = {
   region: Region | null;
   districtId: string | null;
+  mahallaId: string | null;
+  mahalla: PlaceOption | null;
   educationType: EducationType | null;
   institutionId: string | null;
   institution: PlaceOption | null;
@@ -132,7 +134,14 @@ function PlaceCheckForm({
   };
   const errors = Object.fromEntries(
     (
-      ["region", "districtId", "educationType", "institutionId", "gradeYear"] as const
+      [
+        "region",
+        "districtId",
+        "mahallaId",
+        "educationType",
+        "institutionId",
+        "gradeYear",
+      ] as const
     ).map((name) => [name, errorFor(name)]),
   ) as Partial<Record<PlaceFieldName, string>>;
 
@@ -147,6 +156,7 @@ function PlaceCheckForm({
         districts={data.districts}
         universities={data.universities}
         initialInstitution={profile.institution}
+        initialMahalla={profile.mahalla}
         previous={{ city: profile.city, school: profile.school }}
         locale={data.locale}
         labels={labels.place}

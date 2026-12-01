@@ -734,6 +734,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/directories/mahallas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the mahallas of one district or city, from the Mahalla AI directory */
+        get: operations["DirectoriesController_mahallas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/directories/institutions": {
         parameters: {
             query?: never;
@@ -1735,6 +1752,23 @@ export interface paths {
         };
         /** List active volunteers by experience points */
         get: operations["LeaderboardController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The top ten volunteers with a public profile, for the marketing site: name, username, photo and XP only. */
+        get: operations["PublicLeaderboardController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3204,6 +3238,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count the active volunteers for the marketing site. Carries no names, usernames or avatars. */
+        get: operations["PublicStatsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published opportunities for the marketing site: open ones newest first, or finished ones latest first. */
+        get: operations["PublicOpportunitiesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/opportunities/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published opportunity for its public page */
+        get: operations["PublicOpportunitiesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/opportunity-sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every published opportunity slug with its last change, for the sitemap. */
+        get: operations["PublicOpportunitySitemapController_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/blog": {
         parameters: {
             query?: never;
@@ -3535,7 +3637,7 @@ export interface components {
             /** @enum {string} */
             locale: "uz" | "ru" | "en";
             /** @enum {string} */
-            version: "2026-11-18";
+            version: "2026-12-01";
             /** @enum {boolean} */
             accepted: true;
         };
@@ -3729,9 +3831,11 @@ export interface components {
             city: string;
             /** @description SOATO code of the district or city the volunteer lives in now. Sets `region` to its region. */
             districtId?: string | null;
+            /** @description A mahalla of `districtId` from the directory (`mahalla-<id>`), or `mahalla-<SOATO>-other` when it is not listed. Private: only the volunteer and administrators see it, never a public profile or an organisation. Cleared when the district changes. */
+            mahallaId?: string | null;
             /** @enum {string|null} */
             educationType?: "school" | "university" | "gap_year" | null;
-            /** @description A school or university from the directory, matching `educationType`. A numbered school of a district (`school-<SOATO>-<number>`) is accepted and added to the directory. */
+            /** @description A school or university from the directory, matching `educationType`. A numbered school of a district (`school-<SOATO>-<number>`) or its other school (`school-<SOATO>-other`) is accepted and added to the directory. A university the directory lacks is chosen as `university-<region>-other`, for the region the volunteer lives in. */
             institutionId?: string | null;
             /** @default [] */
             languages: string[];
@@ -3772,6 +3876,8 @@ export interface components {
             region?: "andijan" | "bukhara" | "fergana" | "jizzakh" | "kashkadarya" | "khorezm" | "namangan" | "navoiy" | "samarkand" | "sirdaryo" | "surkhandarya" | "tashkent-region" | "tashkent-city" | "karakalpakstan";
             /** @description SOATO code of the district or city. */
             districtId: string;
+            /** @description A mahalla of `districtId`, or `mahalla-<SOATO>-other`. Omit to keep it while the district stays the same. */
+            mahallaId?: string | null;
             /** @enum {string} */
             educationType: "school" | "university" | "gap_year";
             /** @description Required unless `educationType` is `gap_year`. */
@@ -3799,6 +3905,15 @@ export interface components {
         };
         DistrictListDto: {
             items: components["schemas"]["DistrictDto"][];
+        };
+        MahallaDto: {
+            id: string;
+            name: components["schemas"]["LocalizedNameDto"];
+            /** @description SOATO code of the district or city. */
+            districtId: string;
+        };
+        MahallaListDto: {
+            items: components["schemas"]["MahallaDto"][];
         };
         InstitutionDto: {
             id: string;
@@ -4376,11 +4491,30 @@ export interface components {
              */
             total: number;
             /**
-             * @description Every active volunteer account, including those not ranked until they choose a username.
+             * @description Every volunteer account that was not merged into another, as the admin dashboard counts them, including deactivated accounts and those still to accept the terms.
              * @example 310
              */
             volunteerTotal: number;
             scoring: components["schemas"]["LeaderboardScoringDto"];
+        };
+        PublicLeaderboardEntryDto: {
+            /** @example 1 */
+            rank: number;
+            /** @example Aziza Karimova */
+            displayName: string;
+            /**
+             * @description Opens the public profile at /<username> on the marketing site
+             * @example aziza_uz
+             */
+            username: string;
+            /** Format: uri */
+            avatarUrl: string | null;
+            /** @example 365 */
+            xp: number;
+        };
+        PublicLeaderboardDto: {
+            /** @description The highest-XP volunteers whose public profile is on, at most ten. Ranks count only these volunteers. */
+            items: components["schemas"]["PublicLeaderboardEntryDto"][];
         };
         ReplacePasswordDto: {
             temporaryPassword: string;
@@ -5211,6 +5345,134 @@ export interface components {
             rewards: components["schemas"]["CheckpointRewardHistoryDto"][];
             /** @description Every loss of experience points, newest first, at most 50: unexcused no-show penalties, administrator deductions with their reason, and the milestone reset. */
             deductions: components["schemas"]["PublicDeductionDto"][];
+        };
+        PublicStatsDto: {
+            /**
+             * @description Every volunteer account that was not merged into another, the same count as the admin dashboard and the leaderboard volunteerTotal
+             * @example 3940
+             */
+            volunteerTotal: number;
+        };
+        PublicOpportunityOrganizationDto: {
+            /** @example Youth Volunteer Club */
+            name: string;
+            /** Format: uri */
+            logoUrl: string | null;
+            verified: boolean;
+        };
+        PublicOpportunityXpDto: {
+            /** @example 10 */
+            min: number;
+            /** @example 50 */
+            max: number;
+        };
+        PublicOpportunitySummaryDto: {
+            /** @example community-library-day */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            kind: "volunteering" | "competition";
+            organization: components["schemas"]["PublicOpportunityOrganizationDto"];
+            /** @enum {string} */
+            region: "andijan" | "bukhara" | "fergana" | "jizzakh" | "kashkadarya" | "khorezm" | "namangan" | "navoiy" | "samarkand" | "sirdaryo" | "surkhandarya" | "tashkent-region" | "tashkent-city" | "karakalpakstan";
+            city: string | null;
+            locationName: string | null;
+            /** @enum {string} */
+            format: "onsite" | "remote" | "hybrid";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            applicationDeadline: string;
+            /** Format: uri */
+            imageUrl: string | null;
+            /** @description Estimated volunteering hours; null for a competition */
+            hours: number | null;
+            /** @description Volunteering: hours times XP per hour. Competition: taking part to winning. */
+            xp: components["schemas"]["PublicOpportunityXpDto"] | null;
+            /** @description XP per confirmed hour for volunteering; null for a competition */
+            xpPerHour: number | null;
+            /** @description Every application that was sent, the count organisers see: drafts excluded, withdrawn and decided ones included */
+            applicantCount: number;
+            /** @description True exactly when the app would take an application: status open, deadline ahead and a place left */
+            open: boolean;
+            /** @description Places the organiser asked for; null when unlimited */
+            capacity: number | null;
+            /** @description Places not yet taken by accepted volunteers; null when unlimited */
+            spotsRemaining: number | null;
+            /** @enum {string} */
+            acceptanceMode: "manual" | "automatic";
+        };
+        PublicOpportunityListDto: {
+            items: components["schemas"]["PublicOpportunitySummaryDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        PublicOpportunityScheduleDayDto: {
+            /** @example 2026-12-15 */
+            date: string;
+            /** @example 09:00 */
+            startTime: string;
+            /** @example 13:00 */
+            endTime: string;
+        };
+        PublicOpportunityDetailDto: {
+            /** @example community-library-day */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            kind: "volunteering" | "competition";
+            organization: components["schemas"]["PublicOpportunityOrganizationDto"];
+            /** @enum {string} */
+            region: "andijan" | "bukhara" | "fergana" | "jizzakh" | "kashkadarya" | "khorezm" | "namangan" | "navoiy" | "samarkand" | "sirdaryo" | "surkhandarya" | "tashkent-region" | "tashkent-city" | "karakalpakstan";
+            city: string | null;
+            locationName: string | null;
+            /** @enum {string} */
+            format: "onsite" | "remote" | "hybrid";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            applicationDeadline: string;
+            /** Format: uri */
+            imageUrl: string | null;
+            /** @description Estimated volunteering hours; null for a competition */
+            hours: number | null;
+            /** @description Volunteering: hours times XP per hour. Competition: taking part to winning. */
+            xp: components["schemas"]["PublicOpportunityXpDto"] | null;
+            /** @description XP per confirmed hour for volunteering; null for a competition */
+            xpPerHour: number | null;
+            /** @description Every application that was sent, the count organisers see: drafts excluded, withdrawn and decided ones included */
+            applicantCount: number;
+            /** @description True exactly when the app would take an application: status open, deadline ahead and a place left */
+            open: boolean;
+            /** @description Places the organiser asked for; null when unlimited */
+            capacity: number | null;
+            /** @description Places not yet taken by accepted volunteers; null when unlimited */
+            spotsRemaining: number | null;
+            /** @enum {string} */
+            acceptanceMode: "manual" | "automatic";
+            description: string;
+            requirements: string[];
+            essayPrompt: string | null;
+            /** @description Tashkent-time days, sorted */
+            schedule: components["schemas"]["PublicOpportunityScheduleDayDto"][];
+            allDaysRequired: boolean;
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PublicOpportunitySitemapEntryDto: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PublicOpportunitySitemapDto: {
+            items: components["schemas"]["PublicOpportunitySitemapEntryDto"][];
         };
         CreateBlogPostDto: {
             /** @enum {string} */
@@ -8525,6 +8787,49 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DistrictListDto"];
                 };
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DirectoriesController_mahallas: {
+        parameters: {
+            query: {
+                /** @description SOATO code of the district or city. */
+                districtId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MahallaListDto"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Request rate limit exceeded */
             429: {
@@ -13771,6 +14076,39 @@ export interface operations {
             };
             /** @description Authentication or an upstream dependency is unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicLeaderboardController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLeaderboardDto"];
+                };
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21178,6 +21516,160 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicStatsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStatsDto"];
+                };
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOpportunitiesController_list: {
+        parameters: {
+            query?: {
+                state?: "open" | "past";
+                kind?: "volunteering" | "competition";
+                q?: string;
+                page?: components["schemas"]["Object"];
+                pageSize?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOpportunityListDto"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOpportunitiesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOpportunityDetailDto"];
+                };
+            };
+            /** @description No published opportunity has this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicOpportunitySitemapController_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOpportunitySitemapDto"];
+                };
             };
             /** @description Request rate limit exceeded */
             429: {

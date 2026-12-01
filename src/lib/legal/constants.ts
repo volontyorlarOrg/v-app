@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = "2026-11-18";
+export const LEGAL_VERSION = "2026-12-01";
 export const ADMISSION_COOKIE = "volontyorlar_legal_admission";
 export const LEGAL_CONSENT_REQUIRED = "legalConsentRequired";
 export const LEGAL_REQUEST_KINDS = [

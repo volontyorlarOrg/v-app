@@ -20,6 +20,7 @@ import {
   FORM_STEP_COUNT,
   formStepNumber,
   isFormStep,
+  isPlaceStep,
   isProfileStep,
   nextStep,
   passParts,
@@ -144,7 +145,7 @@ export function OnboardingFlow({
   }));
 
   const skipLink =
-    consentNeeded || usernameRequired || step === "place" ? null : (
+    consentNeeded || usernameRequired || isPlaceStep(step) ? null : (
       <a
         href={exitHref}
         onClick={skipForNow}

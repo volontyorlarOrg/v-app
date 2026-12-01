@@ -21,6 +21,12 @@ export type DistrictOption = PlaceOption & {
   kind: "district" | "city";
 };
 
+export type MahallaOption = PlaceOption & {
+  districtId: string;
+};
+
+export const MAHALLA_ID = /^mahalla-(?:\d{1,6}|\d{7}-other)$/;
+
 export type InstitutionOption = PlaceOption & {
   type: InstitutionType;
   region: string;
@@ -98,6 +104,18 @@ export function otherSchoolOption(district: DistrictOption): InstitutionOption {
       uz: "Boshqa maktab",
       ru: "Другая школа",
       en: "Other school",
+    },
+  };
+}
+
+export function otherMahallaOption(district: DistrictOption): MahallaOption {
+  return {
+    id: `mahalla-${district.id}-other`,
+    districtId: district.id,
+    name: {
+      uz: "Boshqa mahalla",
+      ru: "Другая махалля",
+      en: "Other mahalla",
     },
   };
 }

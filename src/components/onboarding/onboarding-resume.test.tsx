@@ -19,14 +19,22 @@ vi.mock("@/i18n/navigation", () => ({
 
 const labels: OnboardingResumeLabels = {
   title: "Finish your pass",
-  bodyByDone: ["none done", "1 of 4 done", "2 of 4 done", "3 of 4 done", "all done"],
+  bodyByDone: [
+    "none done",
+    "1 of 5 done",
+    "2 of 5 done",
+    "3 of 5 done",
+    "4 of 5 done",
+    "all done",
+  ],
   continue: "Continue setup",
   dismiss: "Not now",
   rail: "Setup steps",
   steps: {
     username: "Username",
     about: "About you",
-    place: "Where you study",
+    place: "Where you live",
+    study: "Where you study",
     contact: "Contact",
   },
   states: { done: "done", current: "current step", upcoming: "not yet" },
@@ -53,7 +61,7 @@ describe("OnboardingResume", () => {
     render(<OnboardingResume serverState={null} labels={labels} />);
 
     expect(screen.getByText("Finish your pass")).toBeInTheDocument();
-    expect(screen.getByText("2 of 4 done")).toBeInTheDocument();
+    expect(screen.getByText("2 of 5 done")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
       "href",
       "/welcome",

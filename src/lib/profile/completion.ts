@@ -79,6 +79,8 @@ export type VolunteerProfile = ProfileFields & {
   city: string;
   school: string;
   district: PlaceOption | null;
+  mahallaId: string | null;
+  mahalla: PlaceOption | null;
   institution: PlaceOption | null;
   instagram: string;
   linkedin: string;
@@ -92,6 +94,8 @@ export const EMPTY_PROFILE: VolunteerProfile = {
   hometownRegion: null,
   districtId: null,
   district: null,
+  mahallaId: null,
+  mahalla: null,
   educationType: null,
   institutionId: null,
   institution: null,

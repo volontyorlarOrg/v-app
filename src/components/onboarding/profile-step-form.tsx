@@ -16,7 +16,11 @@ import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionForm } from "@/hooks/use-action-form";
-import { PROFILE_STEP_FIELDS, type ProfileStep } from "@/lib/onboarding/steps";
+import {
+  isPlaceStep,
+  PROFILE_STEP_FIELDS,
+  type ProfileStep,
+} from "@/lib/onboarding/steps";
 import { updateProfileAction } from "@/lib/profile/actions";
 import type { VolunteerProfile } from "@/lib/profile/completion";
 import {
@@ -25,7 +29,8 @@ import {
   profileFormSchema,
   profileFormValues,
   profileInputFromFormData,
-  requiredPlaceFormSchema,
+  requiredHomeFormSchema,
+  requiredStudyFormSchema,
   type ProfileFormValues,
 } from "@/lib/profile/input";
 import type { LanguageOption } from "@/lib/profile/languages";
@@ -36,6 +41,7 @@ const ALL_FIELDS = [
   "bio",
   "region",
   "districtId",
+  "mahallaId",
   "educationType",
   "institutionId",
   "gradeYear",
@@ -77,7 +83,12 @@ export function ProfileStepForm({
   const id = useId();
   const defaults = profileFormValues(values);
   const { form, formRef, result, pending, formProps } = useActionForm({
-    schema: step === "place" ? requiredPlaceFormSchema : profileFormSchema,
+    schema:
+      step === "place"
+        ? requiredHomeFormSchema
+        : step === "study"
+          ? requiredStudyFormSchema
+          : profileFormSchema,
     defaultValues: defaults,
     action: updateProfileAction,
     onSuccess: () => {
@@ -91,10 +102,9 @@ export function ProfileStepForm({
 
   const shown: readonly (keyof ProfileFormValues)[] = PROFILE_STEP_FIELDS[step];
   const hidden = ALL_FIELDS.filter((field) => !shown.includes(field));
-  const canSkip =
-    step === "place"
-      ? false
-      : step !== "about" || values.fullName.trim().length >= PROFILE_NAME_MIN_LENGTH;
+  const canSkip = isPlaceStep(step)
+    ? false
+    : step !== "about" || values.fullName.trim().length >= PROFILE_NAME_MIN_LENGTH;
 
   const fieldId = (name: keyof ProfileFormValues) => `${id}-${name}`;
   const invalid = (name: keyof ProfileFormValues) =>
@@ -112,7 +122,14 @@ export function ProfileStepForm({
       : undefined;
   const placeErrors = Object.fromEntries(
     (
-      ["region", "districtId", "educationType", "institutionId", "gradeYear"] as const
+      [
+        "region",
+        "districtId",
+        "mahallaId",
+        "educationType",
+        "institutionId",
+        "gradeYear",
+      ] as const
     ).map((name) => [name, errorFor(name)]),
   ) as Partial<Record<PlaceFieldName, string>>;
   const control = (name: keyof ProfileFormValues, help?: string) => ({
@@ -178,6 +195,25 @@ export function ProfileStepForm({
         ) : null}
 
         {step === "place" ? (
+          <PlaceFields
+            idPrefix={id}
+            value={place.value}
+            onChange={place.onChange}
+            errors={placeErrors}
+            regions={regions}
+            districts={districts}
+            universities={universities}
+            initialInstitution={values.institution}
+            initialMahalla={values.mahalla}
+            previous={{ city: values.city, school: values.school }}
+            locale={locale}
+            labels={labels.place}
+            unavailable={placeUnavailable}
+            part="home"
+          />
+        ) : null}
+
+        {step === "study" ? (
           <>
             <PlaceFields
               idPrefix={id}
@@ -188,10 +224,12 @@ export function ProfileStepForm({
               districts={districts}
               universities={universities}
               initialInstitution={values.institution}
+              initialMahalla={values.mahalla}
               previous={{ city: values.city, school: values.school }}
               locale={locale}
               labels={labels.place}
               unavailable={placeUnavailable}
+              part="study"
             />
             <StepField
               id={fieldId("languages")}
@@ -305,7 +343,7 @@ export function ProfileStepForm({
 
       <StepActions
         pending={pending}
-        blocked={step === "place" && Boolean(placeUnavailable)}
+        blocked={isPlaceStep(step) && Boolean(placeUnavailable)}
         labels={labels}
         onSkip={canSkip ? onSkip : undefined}
         onBack={onBack}
