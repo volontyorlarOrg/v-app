@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Onest, Source_Serif_4 } from "next/font/google";
@@ -72,6 +73,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={null}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );
