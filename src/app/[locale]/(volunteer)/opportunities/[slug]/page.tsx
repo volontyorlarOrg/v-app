@@ -27,11 +27,7 @@ import { canApply } from "@/lib/opportunities/deadline";
 import { REGIONS } from "@/lib/opportunities/types";
 import type { OpportunityDetail } from "@/lib/opportunities/types";
 import { opportunityImageUrl } from "@/lib/opportunities/image";
-import {
-  EMPTY_PROFILE,
-  profileCompletion,
-  type ProfileCompletion,
-} from "@/lib/profile/completion";
+import { EMPTY_PROFILE, applyMissing, type ApplyField } from "@/lib/profile/completion";
 import { onlyPlaceMissing } from "@/lib/profile/place";
 import { placeCheckLabels } from "@/lib/profile/place-labels";
 import { applicationHref, navHref } from "@/lib/routing/routes";
@@ -61,11 +57,9 @@ export default async function OpportunityPage({
   if (!opportunity) notFound();
 
   const application = await getApplicationByOpportunity(opportunity.id);
-  const completion = profileCompletion(profile ?? EMPTY_PROFILE);
+  const missing = applyMissing(profile ?? EMPTY_PROFILE);
   const directories =
-    profile && onlyPlaceMissing(completion.missing)
-      ? dataOf(await loadPlaceDirectories())
-      : null;
+    profile && onlyPlaceMissing(missing) ? dataOf(await loadPlaceDirectories()) : null;
 
   return (
     <Opportunity
@@ -80,7 +74,7 @@ export default async function OpportunityPage({
             }
           : null
       }
-      profileCompletion={completion}
+      missing={missing}
       placeCheck={
         profile && directories
           ? {
@@ -100,7 +94,7 @@ function Opportunity({
   opportunity,
   saved,
   application,
-  profileCompletion: completion,
+  missing,
   placeCheck,
   now,
 }: {
@@ -111,7 +105,7 @@ function Opportunity({
     status: ApplicationStatus;
     submittedAt?: string | undefined;
   } | null;
-  profileCompletion: ProfileCompletion;
+  missing: readonly ApplyField[];
   placeCheck: Pick<
     PlaceCheckData,
     "profile" | "districts" | "universities" | "locale"
@@ -284,7 +278,7 @@ function Opportunity({
                 </Link>
               </div>
             ) : applicable ? (
-              completion.complete || placeCheck ? (
+              missing.length === 0 || placeCheck ? (
                 <ApplyForm
                   opportunityId={opportunity.id}
                   placeCheck={
@@ -336,7 +330,7 @@ function Opportunity({
                 <div>
                   <p className="text-sm leading-relaxed text-ink-muted">
                     {t("detail.profileRequired", {
-                      fields: completion.missing
+                      fields: missing
                         .map((field) => profileT(`completionFields.${field}`))
                         .join(", "),
                     })}

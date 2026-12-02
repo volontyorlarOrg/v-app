@@ -518,6 +518,7 @@ function missingForApplying(state) {
   return [
     ...(state.account.usernameSource === "generated" ? ["username"] : []),
     ...REQUIRED_PROFILE_FIELDS.filter((field) => !filled(field)),
+    ...(profile?.mahallaId ? [] : ["mahalla"]),
   ];
 }
 
@@ -717,6 +718,8 @@ function freshState() {
       city: "Tashkent",
       districtId: "1726294",
       district: entry(DISTRICTS[0]),
+      mahallaId: MAHALLAS[0].id,
+      mahalla: entry(MAHALLAS[0]),
       educationType: "school",
       institutionId: "school-osm-w2",
       institution: entry(INSTITUTIONS[1]),
@@ -1410,6 +1413,7 @@ const server = createServer(async (request, response) => {
         "e2e-profile-exhausted",
         "e2e-session-ends-on-write",
         "e2e-legacy-place",
+        "e2e-no-mahalla",
       ].includes(body.code)
     )
       return send(response, 401, { code: "invalidAuthorizationCode" });
@@ -1427,9 +1431,18 @@ const server = createServer(async (request, response) => {
         school: "45-maktab",
         districtId: null,
         district: null,
+        mahallaId: null,
+        mahalla: null,
         educationType: null,
         institutionId: null,
         institution: null,
+      });
+    }
+    if (body.code === "e2e-no-mahalla") {
+      Object.assign(opened.profile, {
+        bio: "I help at city events.",
+        mahallaId: null,
+        mahalla: null,
       });
     }
     opened.account.authMethods.telegram = true;

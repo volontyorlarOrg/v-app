@@ -213,6 +213,7 @@ describe("PlaceFields", () => {
     setup(undefined, { ...value, districtId: "" });
     expect(document.getElementById("p-mahallaId")).toBeDisabled();
     expect(screen.getAllByText("mahallaNeedsDistrict").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("mahallaPrivate").length).toBeGreaterThan(0);
   });
 
   it("forgets the mahalla when another district is chosen", async () => {

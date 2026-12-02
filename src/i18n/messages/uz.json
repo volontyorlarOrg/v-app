@@ -899,6 +899,7 @@
       "bio": "Bio",
       "region": "Hudud",
       "district": "Tuman",
+      "mahalla": "Mahalla",
       "education": "Maktab yoki universitet",
       "gradeYear": "Sinf yoki kurs",
       "languages": "Tillar",
@@ -1013,7 +1014,7 @@
     },
     "placeCheck": {
       "title": "Qayerda yashashingiz va oʻqishingizni tasdiqlang",
-      "lead": "Endi tumanlar, maktablar va universitetlarning yagona roʻyxatidan foydalanamiz. Oʻzingiznikini bir marta tanlang, biz uni saqlaymiz, keyin arizangiz davom etadi.",
+      "lead": "Ariza berish uchun qayerda yashashingiz va oʻqishingiz, shu jumladan mahallangiz kerak. Oʻzingiznikini bir marta tanlang, biz uni saqlaymiz, keyin arizangiz davom etadi. Mahallangiz maxfiy qoladi: u ochiq profilingizda hech qachon koʻrinmaydi.",
       "saveApply": "Saqlash va ariza berish",
       "saveSubmit": "Saqlash va yuborish",
       "saving": "Saqlanmoqda…",

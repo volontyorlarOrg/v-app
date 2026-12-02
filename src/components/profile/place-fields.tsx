@@ -164,12 +164,14 @@ function PlaceField({
   id,
   label,
   help,
+  note,
   error,
   children,
 }: {
   id: string;
   label: string;
   help?: string | undefined;
+  note?: string | undefined;
   error?: string | undefined;
   children: ReactNode;
 }) {
@@ -180,6 +182,11 @@ function PlaceField({
       </FieldLabel>
       {children}
       {help ? <FieldDescription id={`${id}-help`}>{help}</FieldDescription> : null}
+      {note ? (
+        <FieldDescription id={`${id}-note`} className="text-ink">
+          {note}
+        </FieldDescription>
+      ) : null}
       <FieldError>{error}</FieldError>
     </Field>
   );
@@ -485,7 +492,8 @@ export function PlaceFields({
             <PlaceField
               id={fieldId("mahallaId")}
               label={labels.mahalla}
-              help={district ? labels.mahallaPrivate : labels.mahallaNeedsDistrict}
+              help={district ? undefined : labels.mahallaNeedsDistrict}
+              note={labels.mahallaPrivate}
               error={errors.mahallaId}
             >
               <SearchSelect
@@ -500,7 +508,7 @@ export function PlaceFields({
                 status={mahallaStatus}
                 disabled={!district}
                 invalid={Boolean(errors.mahallaId)}
-                describedBy={`${fieldId("mahallaId")}-help`}
+                describedBy={`${fieldId("mahallaId")}-help ${fieldId("mahallaId")}-note`}
                 labels={{
                   placeholder: labels.mahallaPlaceholder,
                   search: labels.mahallaSearch,

@@ -4,7 +4,13 @@ export type EducationType = (typeof EDUCATION_TYPES)[number];
 export const INSTITUTION_TYPES = ["school", "university"] as const;
 export type InstitutionType = (typeof INSTITUTION_TYPES)[number];
 
-export const PLACE_FIELDS = ["region", "district", "education", "gradeYear"] as const;
+export const PLACE_FIELDS = [
+  "region",
+  "district",
+  "mahalla",
+  "education",
+  "gradeYear",
+] as const;
 export type PlaceField = (typeof PLACE_FIELDS)[number];
 
 export const NUMBERED_SCHOOL_MAX = 399;

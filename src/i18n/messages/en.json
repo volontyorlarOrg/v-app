@@ -899,6 +899,7 @@
       "bio": "Bio",
       "region": "Region",
       "district": "District",
+      "mahalla": "Mahalla",
       "education": "School or university",
       "gradeYear": "Year or grade",
       "languages": "Languages",
@@ -1013,7 +1014,7 @@
     },
     "placeCheck": {
       "title": "Confirm where you live and study",
-      "lead": "We now use standard lists of districts, schools and universities. Choose yours once and we keep it, then your application continues.",
+      "lead": "To apply we need where you live and study, including your mahalla. Choose yours once and we keep it, then your application continues. Your mahalla stays private: it never appears on your public profile.",
       "saveApply": "Save and apply",
       "saveSubmit": "Save and send",
       "saving": "Saving…",

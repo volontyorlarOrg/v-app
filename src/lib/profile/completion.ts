@@ -74,6 +74,15 @@ export function profileCompletion(profile: ProfileFields): ProfileCompletion {
   };
 }
 
+export type ApplyField = CompletionField | "mahalla";
+
+export function applyMissing(
+  profile: ProfileFields & { mahallaId: string | null },
+): ApplyField[] {
+  const { missing } = profileCompletion(profile);
+  return profile.mahallaId ? missing : [...missing, "mahalla"];
+}
+
 export type VolunteerProfile = ProfileFields & {
   hometownRegion: Region | null;
   city: string;

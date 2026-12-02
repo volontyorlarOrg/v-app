@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   COMPLETION_FIELDS,
+  applyMissing,
   isCompletionField,
   profileCompletion,
   type ProfileFields,
 } from "@/lib/profile/completion";
+import { onlyPlaceMissing } from "@/lib/profile/place";
 
 const EMPTY: ProfileFields = {
   fullName: "",
@@ -115,5 +117,33 @@ describe("profileCompletion", () => {
     expect(isCompletionField("telegram")).toBe(true);
     expect(isCompletionField("username")).toBe(false);
     expect(isCompletionField("contact")).toBe(false);
+  });
+});
+
+describe("applyMissing", () => {
+  const withMahalla = { ...FULL, mahallaId: "mahalla-4021" };
+
+  it("needs nothing more than the completion fields once a mahalla is chosen", () => {
+    expect(applyMissing(withMahalla)).toEqual([]);
+  });
+
+  it("asks for the mahalla of an otherwise complete profile without counting it in the completion", () => {
+    const withoutMahalla = { ...FULL, mahallaId: null };
+    expect(applyMissing(withoutMahalla)).toEqual(["mahalla"]);
+    expect(profileCompletion(withoutMahalla).complete).toBe(true);
+  });
+
+  it("lists the mahalla after the other missing fields", () => {
+    expect(applyMissing({ ...FULL, bio: "", mahallaId: null })).toEqual([
+      "bio",
+      "mahalla",
+    ]);
+  });
+
+  it("treats a missing mahalla as a place detail the dialog can collect", () => {
+    expect(onlyPlaceMissing(applyMissing({ ...FULL, mahallaId: null }))).toBe(true);
+    expect(onlyPlaceMissing(applyMissing({ ...FULL, bio: "", mahallaId: null }))).toBe(
+      false,
+    );
   });
 });

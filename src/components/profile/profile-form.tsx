@@ -101,7 +101,7 @@ function ProfileField({
         {optional ? (
           <>
             {" "}
-            <span className="ml-1 text-xs font-normal text-ink-muted">{optional}</span>
+            <span className="ml-1 text-xs font-normal text-ink">{optional}</span>
           </>
         ) : null}
       </FieldLabel>

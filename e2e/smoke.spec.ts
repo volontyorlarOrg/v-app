@@ -1841,6 +1841,41 @@ test.describe("opportunities", () => {
     await expect(page).toHaveURL(/\/applications\/app-remote-translation-support$/);
   });
 
+  test("a volunteer who has not chosen a mahalla is asked for it before the application is sent", async ({
+    page,
+  }) => {
+    const state = await startedState(page);
+    await gotoReady(
+      page,
+      `/api/auth/telegram/callback?code=e2e-no-mahalla&state=${encodeURIComponent(state)}`,
+    );
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await gotoReady(page, "/opportunities/city-marathon-water-stations");
+    await expect(page.getByRole("link", { name: "Complete profile" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Apply" }).click();
+
+    const dialog = page.getByRole("dialog", {
+      name: "Confirm where you live and study",
+    });
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByText(/never appears on your public profile/).first(),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Save and apply" }).click();
+    await expect(dialog.getByText("Choose one to continue.").first()).toBeVisible();
+    await expect(page).toHaveURL(/\/opportunities\/city-marathon-water-stations$/);
+
+    await dialog.getByRole("button", { name: "Mahalla" }).click();
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Bunyodkor MFY" })
+      .click();
+    await dialog.getByRole("button", { name: "Save and apply" }).click();
+
+    await expect(page).toHaveURL(/\/applications\/app-city-marathon-water-stations$/);
+    await expect(page.getByText("Accepted", { exact: true }).first()).toBeVisible();
+  });
+
   test("a volunteer with only the old free-text place confirms it when sending a saved draft", async ({
     page,
   }) => {

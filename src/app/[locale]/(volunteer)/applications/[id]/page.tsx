@@ -11,7 +11,7 @@ import type { PlaceCheckData } from "@/components/profile/place-check-dialog";
 import { loadPlaceDirectories } from "@/lib/api/directories.server";
 import { dataOf } from "@/lib/api/load.server";
 import { REGIONS } from "@/lib/opportunities/types";
-import { EMPTY_PROFILE, profileCompletion } from "@/lib/profile/completion";
+import { EMPTY_PROFILE, applyMissing } from "@/lib/profile/completion";
 import { onlyPlaceMissing } from "@/lib/profile/place";
 import { placeCheckLabels } from "@/lib/profile/place-labels";
 import { ApplicationTimeline } from "@/components/applications/application-timeline";
@@ -64,7 +64,7 @@ export default async function ApplicationPage({
   ]);
 
   const directories =
-    profile && onlyPlaceMissing(profileCompletion(profile ?? EMPTY_PROFILE).missing)
+    profile && onlyPlaceMissing(applyMissing(profile ?? EMPTY_PROFILE))
       ? dataOf(await loadPlaceDirectories())
       : null;
 
