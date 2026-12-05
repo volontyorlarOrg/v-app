@@ -51,6 +51,7 @@ export function ProfileSheet({
   figures,
   rows,
   activity,
+  footer,
   note,
   completion,
   labels,
@@ -66,6 +67,7 @@ export function ProfileSheet({
   figures: readonly ProfileFigure[];
   rows: readonly ProfileRow[];
   activity?: ReactNode;
+  footer?: ReactNode;
   note?: ReactNode;
   completion: ProfileCompletionLine | null;
   labels: {
@@ -191,6 +193,7 @@ export function ProfileSheet({
         <div className="pb-6 sm:pb-8" />
       )}
       {activity}
+      {footer}
       {note ? (
         <p className="border-t border-border px-5 py-4 text-sm leading-relaxed text-ink-muted sm:px-8">
           {note}

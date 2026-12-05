@@ -676,3 +676,52 @@ export type NotificationList = z.infer<typeof notificationListSchema>;
 export type CheckpointList = z.infer<typeof checkpointListSchema>;
 export type History = z.infer<typeof historySchema>;
 export type Progress = z.infer<typeof progressSchema>;
+
+export const certificateSummarySchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  status: z.enum(["valid", "revoked"]),
+  eventTitle: z.string().min(1),
+  organizationName: z.string().min(1),
+  organizationLogoUrl: z.url().nullable().default(null),
+  eventDate: z.iso.date(),
+  hours: z.number().nonnegative().nullable(),
+  issuedAt: isoDate,
+  hasPraise: z.boolean(),
+  source: z.enum(["vacancy", "pastEvent"]),
+});
+
+export const certificateDetailSchema = certificateSummarySchema.extend({
+  volunteerName: z.string().min(1),
+  praise: z.string().nullable().default(null),
+  praiseBy: z.enum(["organization", "administrator"]).nullable().default(null),
+  verificationUrl: z.url(),
+  revokedAt: isoDate.nullable().default(null),
+});
+
+export const certificateListSchema = z.object({
+  items: z.array(certificateSummarySchema),
+  total: z.number().int().nonnegative(),
+});
+
+export const publicCertificateSummarySchema = certificateSummarySchema.omit({
+  id: true,
+});
+
+export const publicCertificateListSchema = z.object({
+  items: z.array(publicCertificateSummarySchema),
+  total: z.number().int().nonnegative(),
+});
+
+export const publicCertificateSchema = certificateDetailSchema
+  .omit({ id: true })
+  .extend({
+    volunteerUsername: usernameField.nullable().default(null),
+  });
+
+export type CertificateSummary = z.infer<typeof certificateSummarySchema>;
+export type CertificateDetail = z.infer<typeof certificateDetailSchema>;
+export type CertificateList = z.infer<typeof certificateListSchema>;
+export type PublicCertificateSummary = z.infer<typeof publicCertificateSummarySchema>;
+export type PublicCertificateList = z.infer<typeof publicCertificateListSchema>;
+export type PublicCertificate = z.infer<typeof publicCertificateSchema>;

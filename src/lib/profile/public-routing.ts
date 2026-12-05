@@ -64,3 +64,11 @@ export function memberProfileHref(username: string): string {
 export function internalMemberProfileHref(username: string): string {
   return `/profiles/${encodeURIComponent(username.toLowerCase())}`;
 }
+
+export function memberCertificatesHref(username: string): string {
+  return `${internalMemberProfileHref(username)}/certificates`;
+}
+
+export function memberCertificateHref(username: string, code: string): string {
+  return `${memberCertificatesHref(username)}/${encodeURIComponent(code.replace(/-/g, ""))}`;
+}

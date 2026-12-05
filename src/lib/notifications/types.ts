@@ -193,3 +193,33 @@ export function pastEventNotification(
     xp: typeof xp === "number" && Number.isInteger(xp) && xp > 0 ? xp : 0,
   };
 }
+
+export const CERTIFICATE_NOTIFICATION_KIND = "certificate.issued";
+
+const CERTIFICATE_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export type CertificateNotification = {
+  certificateId: string;
+  event: string;
+  organization: string;
+};
+
+export function certificateNotification(
+  kind: string,
+  data: Notification["data"],
+): CertificateNotification | null {
+  if (kind !== CERTIFICATE_NOTIFICATION_KIND) return null;
+  const certificateId = textOf(data, "certificateId");
+  const event = textOf(data, "title");
+  const organization = textOf(data, "organization");
+  if (
+    !certificateId ||
+    !CERTIFICATE_ID.test(certificateId) ||
+    !event ||
+    !organization
+  ) {
+    return null;
+  }
+  return { certificateId, event, organization };
+}

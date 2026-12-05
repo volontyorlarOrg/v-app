@@ -93,6 +93,10 @@
         "title": "Yangi daraja: {level}",
         "body": "Sizda {hours} soat tasdiqlangan volontyorlik bor. Keyingi qadam bosh panelda."
       },
+      "certificate": {
+        "title": "Sertifikat berildi",
+        "body": "{organization} tomonidan “{event}” uchun sertifikatingiz tayyor."
+      },
       "pastEvent": {
         "title": "Oʻtgan tadbir qoʻshildi",
         "body": "{organization} bilan “{event}” faoliyatingizga qoʻshildi{xp, plural, =0 {.} other {: +# XP.}}"
@@ -115,6 +119,7 @@
     },
     "menuLabel": "Menyu",
     "profileEdit": "Profilni tahrirlash",
+    "certificates": "Sertifikatlar",
     "memberProfile": "Koʻngilli profili",
     "consent": "Maʼlumotlar va rozilik"
   },
@@ -1382,5 +1387,54 @@
     "verified": "Tasdiqlangan",
     "affiliation": "{name} tashkilotiga aloqador",
     "customBadge": "Maxsus nishon"
+  },
+  "certificates": {
+    "metaTitle": "Sertifikatlar",
+    "title": "Sertifikatlar",
+    "description": "Volontyorlarda olgan barcha sertifikatlaringiz. Har birini istalgan kishi QR kod orqali tekshira oladi.",
+    "detailTitle": "Sertifikat: {event}",
+    "memberTitle": "{name}: sertifikatlar",
+    "memberDescription": "{name} Volontyorlarda olgan sertifikatlar.",
+    "back": "Profil",
+    "backToList": "Sertifikatlar",
+    "empty": "Hozircha sertifikat yoʻq. Siz qatnashgan tadbir uchun tashkilot sertifikat bersa va administrator tasdiqlasa, u shu yerda paydo boʻladi.",
+    "memberEmpty": "Hozircha sertifikat yoʻq.",
+    "listLabel": "Sertifikatlar",
+    "hours": "{count, plural, other {# soat}}",
+    "praised": "Maqtov bilan",
+    "revoked": "Bekor qilingan",
+    "link": {
+      "title": "Sertifikatlar",
+      "description": "Har birini QR kod orqali tekshirish mumkin",
+      "count": "{count, plural, =0 {Hozircha yoʻq} other {# ta sertifikat}}"
+    },
+    "document": {
+      "title": "Ishtirok sertifikati",
+      "number": "Raqam",
+      "presentedTo": "Ushbu sertifikat tasdiqlaydiki,",
+      "participation": "<strong>{organization}</strong> tomonidan oʻtkazilgan <strong>{event}</strong> tadbirida ishtirok etdi.",
+      "praiseLabel": "Maqtov",
+      "praiseBy": {
+        "organization": "— {organization}",
+        "administrator": "— Volontyorlar jamoasi"
+      },
+      "date": "Sana",
+      "hours": "Soat",
+      "issued": "Berilgan",
+      "footer": "Tekshirish: {host}"
+    },
+    "verification": {
+      "title": "Sertifikatni tekshirish",
+      "body": "QR kodni skanerlang yoki havolani oching: sertifikat haqiqiy va amalda ekanini koʻrsatadi.",
+      "qrLabel": "{code} sertifikatini tekshirish uchun QR kod",
+      "code": "Kod",
+      "link": "Havola",
+      "share": "Ulashish",
+      "copied": "Havola nusxalandi",
+      "download": "PDF yuklab olish",
+      "revokedOn": "{date} kuni bekor qilingan",
+      "revokedBody": "Bu sertifikat endi amalda emas, tekshirish sahifasida ham shunday koʻrsatiladi.",
+      "revokedPanelBody": "QR kod va havola hamon ishlaydi: ular bu sertifikat bekor qilinganini koʻrsatadi."
+    }
   }
 }

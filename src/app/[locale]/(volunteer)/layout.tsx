@@ -20,6 +20,7 @@ import {
   checkpointNotification,
   levelNotification,
   mergeNotificationName,
+  certificateNotification,
   pastEventNotification,
 } from "@/lib/notifications/types";
 import { initialsOf } from "@/lib/profile/initials";
@@ -27,6 +28,7 @@ import { PROFILE_TASK_ANCHOR } from "@/lib/checkpoints/checkpoints";
 import {
   applicationHref,
   ONBOARDING_ROUTE,
+  certificateHref,
   historyHref,
   navHref,
 } from "@/lib/routing/routes";
@@ -140,6 +142,23 @@ export default async function VolunteerLayout({
         href: navHref("settings"),
         category: "account",
         action: nav("notifications.viewAccount"),
+      };
+    }
+
+    const certificate = certificateNotification(item.kind, item.data);
+    if (certificate) {
+      return {
+        id: item.id,
+        title: nav("notifications.certificate.title"),
+        body: nav("notifications.certificate.body", {
+          event: certificate.event,
+          organization: certificate.organization,
+        }),
+        time,
+        unread: item.unread,
+        href: certificateHref(certificate.certificateId),
+        category: "activity",
+        action: nav("notifications.viewDetails"),
       };
     }
 

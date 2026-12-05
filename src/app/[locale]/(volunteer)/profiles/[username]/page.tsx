@@ -18,8 +18,10 @@ import {
   ActivitySection,
   type ProfileActivityEntry,
 } from "@/components/profile/activity-section";
+import { CertificatesLink } from "@/components/certificates/certificates-link";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { getMemberCertificates } from "@/lib/api/certificates.server";
 import { settle } from "@/lib/api/load.server";
 import { getPublicProfile } from "@/lib/api/public-profile.server";
 import { publicDeductionActivity } from "@/lib/profile/activity";
@@ -28,6 +30,7 @@ import { languageDirectory } from "@/lib/profile/language-directory.server";
 import { profileLinks } from "@/lib/profile/links";
 import { profileSocialLinks } from "@/lib/profile/social-links";
 import { localName } from "@/lib/profile/place";
+import { memberCertificatesHref } from "@/lib/profile/public-routing";
 import { navHref } from "@/lib/routing/routes";
 import { publicProfileHref } from "@/lib/seo/origin";
 
@@ -47,14 +50,16 @@ export default async function MemberProfilePage({
   const { locale, username } = await params;
   setRequestLocale(locale);
 
-  const [loaded, t, common, opportunities, record, format] = await Promise.all([
-    settle(() => getPublicProfile(username)),
-    getTranslations({ locale, namespace: "profile" }),
-    getTranslations({ locale, namespace: "common" }),
-    getTranslations({ locale, namespace: "opportunities" }),
-    getTranslations({ locale, namespace: "record" }),
-    getFormatter({ locale }),
-  ]);
+  const [loaded, certificates, t, common, opportunities, record, format] =
+    await Promise.all([
+      settle(() => getPublicProfile(username)),
+      settle(() => getMemberCertificates(username)),
+      getTranslations({ locale, namespace: "profile" }),
+      getTranslations({ locale, namespace: "common" }),
+      getTranslations({ locale, namespace: "opportunities" }),
+      getTranslations({ locale, namespace: "record" }),
+      getFormatter({ locale }),
+    ]);
 
   if (loaded.status === "failed") {
     return (
@@ -208,6 +213,14 @@ export default async function MemberProfilePage({
               rewards={profile.rewards}
               deductions={lost.deductions}
             />
+          }
+          footer={
+            certificates.status === "loaded" && (certificates.data?.total ?? 0) > 0 ? (
+              <CertificatesLink
+                href={memberCertificatesHref(profile.username)}
+                count={certificates.data?.total ?? 0}
+              />
+            ) : null
           }
           completion={null}
           labels={{

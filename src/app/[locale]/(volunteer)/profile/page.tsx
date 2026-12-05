@@ -22,8 +22,10 @@ import {
   ActivitySection,
   type ProfileActivityEntry,
 } from "@/components/profile/activity-section";
+import { CertificatesLink } from "@/components/certificates/certificates-link";
 import { Link } from "@/i18n/navigation";
 import { getMe } from "@/lib/api/account.server";
+import { getCertificates } from "@/lib/api/certificates.server";
 import { settle, type LoadFailure, type Loaded } from "@/lib/api/load.server";
 import type { History } from "@/lib/api/schemas";
 import { getProfile } from "@/lib/api/profile.server";
@@ -70,16 +72,25 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/profi
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [session, profile, me, volunteerRecord, progress, history, common] =
-    await Promise.all([
-      requireSession(),
-      settle(() => getProfile()),
-      getMe(),
-      getRecord(),
-      settle(() => getProgress()),
-      settle(() => getHistory()),
-      getTranslations({ locale, namespace: "common" }),
-    ]);
+  const [
+    session,
+    profile,
+    me,
+    volunteerRecord,
+    progress,
+    history,
+    certificates,
+    common,
+  ] = await Promise.all([
+    requireSession(),
+    settle(() => getProfile()),
+    getMe(),
+    getRecord(),
+    settle(() => getProgress()),
+    settle(() => getHistory()),
+    settle(() => getCertificates()),
+    getTranslations({ locale, namespace: "common" }),
+  ]);
 
   if (profile.status === "failed") {
     return (
@@ -104,6 +115,9 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/profi
       joinedAt={me.createdAt}
       history={history}
       hidden={hiddenProfileParts(profile.data?.hiddenFields)}
+      certificateCount={
+        certificates.status === "loaded" ? certificates.data.total : null
+      }
       errorLabels={loadErrorLabels(common)}
     />
   );
@@ -145,6 +159,7 @@ function Profile({
   joinedAt,
   history,
   hidden,
+  certificateCount,
   errorLabels,
 }: {
   values: VolunteerProfile;
@@ -157,6 +172,7 @@ function Profile({
   joinedAt: string;
   history: Loaded<History>;
   hidden: ReadonlySet<OptionalProfilePart>;
+  certificateCount: number | null;
   errorLabels: LoadErrorLabels;
 }) {
   const t = useTranslations("profile");
@@ -320,6 +336,11 @@ function Profile({
             rewards={history.data.rewards}
             deductions={history.data.deductions}
           />
+        )
+      }
+      footer={
+        certificateCount === null ? null : (
+          <CertificatesLink href={navHref("certificates")} count={certificateCount} />
         )
       }
       note={

@@ -14,6 +14,7 @@ export type RouteKey =
   | "leaderboard"
   | "profile"
   | "profileEdit"
+  | "certificates"
   | "memberProfile"
   | "settings"
   | "welcome";
@@ -155,6 +156,15 @@ export const appRoutes: readonly AppRoute[] = [
     section: "profile",
   },
   {
+    key: "certificates",
+    path: "/profile/certificates",
+    area: "volunteer",
+    guard: "session",
+    navGroup: null,
+    inTabBar: false,
+    section: "profile",
+  },
+  {
     key: "memberProfile",
     path: "/profiles",
     area: "volunteer",
@@ -217,6 +227,10 @@ export function opportunityHref(slug: string): string {
 
 export function applicationHref(id: string): string {
   return `${navHref("applications")}/${id}`;
+}
+
+export function certificateHref(id: string): string {
+  return `${navHref("certificates")}/${encodeURIComponent(id)}`;
 }
 
 export function historyHref(): string {

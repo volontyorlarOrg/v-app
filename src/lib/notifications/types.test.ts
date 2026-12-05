@@ -7,6 +7,7 @@ import {
   isMergeNotificationKind,
   levelNotification,
   mergeNotificationName,
+  certificateNotification,
   pastEventNotification,
 } from "@/lib/notifications/types";
 
@@ -191,6 +192,48 @@ describe("past event notifications", () => {
     ).toBeNull();
     expect(
       pastEventNotification("attendance.resolved", {
+        title: "Library clean-up",
+        organization: "Readers",
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("certificate notifications", () => {
+  const certificateId = "00000000-0000-4000-8000-000000000001";
+
+  it("reads the certificate, its event and organization, so the bell can link to it", () => {
+    expect(
+      certificateNotification("certificate.issued", {
+        userId: "u1",
+        certificateId,
+        title: "Library clean-up",
+        organization: "Chilonzor Reading Corners",
+      }),
+    ).toEqual({
+      certificateId,
+      event: "Library clean-up",
+      organization: "Chilonzor Reading Corners",
+    });
+  });
+
+  it("leaves the backend's own wording when a field is missing or the id is not one", () => {
+    expect(
+      certificateNotification("certificate.issued", {
+        title: "Library clean-up",
+        organization: "Readers",
+      }),
+    ).toBeNull();
+    expect(
+      certificateNotification("certificate.issued", {
+        certificateId: "../settings",
+        title: "Library clean-up",
+        organization: "Readers",
+      }),
+    ).toBeNull();
+    expect(
+      certificateNotification("past_event.credited", {
+        certificateId,
         title: "Library clean-up",
         organization: "Readers",
       }),

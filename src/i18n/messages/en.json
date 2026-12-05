@@ -93,6 +93,10 @@
         "title": "New level: {level}",
         "body": "You have {hours} verified volunteer hours. The next step is on your dashboard."
       },
+      "certificate": {
+        "title": "Certificate issued",
+        "body": "Your certificate for “{event}” from {organization} is ready."
+      },
       "pastEvent": {
         "title": "Past event added",
         "body": "“{event}” with {organization} is now in your activity{xp, plural, =0 {.} other {: +# XP.}}"
@@ -115,6 +119,7 @@
     },
     "menuLabel": "Menu",
     "profileEdit": "Edit profile",
+    "certificates": "Certificates",
     "memberProfile": "Volunteer profile",
     "consent": "Data and consent"
   },
@@ -1382,5 +1387,54 @@
     "verified": "Verified",
     "affiliation": "Affiliated with {name}",
     "customBadge": "Custom badge"
+  },
+  "certificates": {
+    "metaTitle": "Certificates",
+    "title": "Certificates",
+    "description": "Every certificate you earned on Volontyorlar. Anyone can check one with its QR code.",
+    "detailTitle": "Certificate: {event}",
+    "memberTitle": "{name}: certificates",
+    "memberDescription": "Certificates {name} earned on Volontyorlar.",
+    "back": "Profile",
+    "backToList": "Certificates",
+    "empty": "No certificates yet. When an organisation issues one for an event you attended and an administrator approves it, it appears here.",
+    "memberEmpty": "No certificates yet.",
+    "listLabel": "Certificates",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "praised": "Praised",
+    "revoked": "Revoked",
+    "link": {
+      "title": "Certificates",
+      "description": "Each one can be checked with its QR code",
+      "count": "{count, plural, =0 {None yet} one {# certificate} other {# certificates}}"
+    },
+    "document": {
+      "title": "Certificate of participation",
+      "number": "No.",
+      "presentedTo": "This certifies that",
+      "participation": "took part in <strong>{event}</strong>, organised by <strong>{organization}</strong>.",
+      "praiseLabel": "Praise",
+      "praiseBy": {
+        "organization": "— {organization}",
+        "administrator": "— The Volontyorlar team"
+      },
+      "date": "Date",
+      "hours": "Hours",
+      "issued": "Issued",
+      "footer": "Verify at {host}"
+    },
+    "verification": {
+      "title": "Verify this certificate",
+      "body": "Scan the QR code or open the link. It shows that this certificate is genuine and still valid.",
+      "qrLabel": "QR code to verify certificate {code}",
+      "code": "Code",
+      "link": "Link",
+      "share": "Share",
+      "copied": "Link copied",
+      "download": "Download PDF",
+      "revokedOn": "Revoked on {date}",
+      "revokedBody": "This certificate is no longer valid, and its verification page says so.",
+      "revokedPanelBody": "The QR code and the link still work: they show that this certificate was revoked."
+    }
   }
 }

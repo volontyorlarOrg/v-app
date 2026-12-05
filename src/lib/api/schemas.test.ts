@@ -4,6 +4,8 @@ import {
   applicationDetailSchema,
   applicationListSchema,
   authMethodsSchema,
+  certificateDetailSchema,
+  certificateListSchema,
   checkpointListSchema,
   connectionOutcomeSchema,
   historySchema,
@@ -19,6 +21,8 @@ import {
   pastEventListSchema,
   profileSchema,
   progressSchema,
+  publicCertificateListSchema,
+  publicCertificateSchema,
   publicProfileSchema,
   recordSchema,
   savedListSchema,
@@ -986,5 +990,112 @@ describe("past event schema", () => {
         total: 1,
       }),
     ).toThrow();
+  });
+});
+
+describe("certificate schemas", () => {
+  const publicSummary = {
+    code: "7KQ2-M9XD-4TPA-R3VB",
+    status: "valid",
+    eventTitle: "Book drive for school libraries",
+    organizationName: "Youth library",
+    eventDate: "2026-10-18",
+    hours: 6,
+    issuedAt: "2026-10-21T04:00:00.000Z",
+    hasPraise: true,
+    source: "vacancy",
+  };
+
+  const publicDetail = {
+    ...publicSummary,
+    volunteerName: "Aziza Karimova",
+    praise: "Stayed with the team until the end.",
+    praiseBy: "organization",
+    verificationUrl: "https://volontyorlar.uz/verify/7KQ2M9XD4TPAR3VB",
+    revokedAt: null,
+  };
+
+  it("reads a member's list as the public route serves it, without ids", () => {
+    const parsed = publicCertificateListSchema.parse({
+      items: [publicSummary],
+      total: 1,
+    });
+    expect(parsed.items[0]?.code).toBe("7KQ2-M9XD-4TPA-R3VB");
+    expect(parsed.items[0]?.organizationLogoUrl).toBeNull();
+    expect(parsed.items[0]).not.toHaveProperty("id");
+    expect(parsed.total).toBe(1);
+  });
+
+  it("reads a public certificate with the volunteer's username, and none when the profile is hidden", () => {
+    expect(
+      publicCertificateSchema.parse({ ...publicDetail, volunteerUsername: "aziza_k" })
+        .volunteerUsername,
+    ).toBe("aziza_k");
+    expect(
+      publicCertificateSchema.parse({ ...publicDetail, volunteerUsername: null })
+        .volunteerUsername,
+    ).toBeNull();
+    expect(publicCertificateSchema.parse(publicDetail).volunteerUsername).toBeNull();
+  });
+
+  it("drops an id the public shapes must never carry", () => {
+    const id = "30000000-0000-4000-8000-000000000001";
+    expect(
+      publicCertificateListSchema.parse({ items: [{ ...publicSummary, id }], total: 1 })
+        .items[0],
+    ).not.toHaveProperty("id");
+    expect(publicCertificateSchema.parse({ ...publicDetail, id })).not.toHaveProperty(
+      "id",
+    );
+  });
+
+  it("reads a competition certificate, which has no hours, in every shape", () => {
+    const id = "30000000-0000-4000-8000-000000000001";
+    expect(
+      certificateListSchema.parse({
+        items: [{ ...publicSummary, id, hours: null }],
+        total: 1,
+      }).items[0]?.hours,
+    ).toBeNull();
+    expect(
+      certificateDetailSchema.parse({ ...publicDetail, id, hours: null }).hours,
+    ).toBeNull();
+    expect(
+      publicCertificateListSchema.parse({
+        items: [{ ...publicSummary, hours: null }],
+        total: 1,
+      }).items[0]?.hours,
+    ).toBeNull();
+    expect(
+      publicCertificateSchema.parse({ ...publicDetail, hours: null }).hours,
+    ).toBeNull();
+  });
+
+  it("refuses hours that are missing or below zero", () => {
+    expect(() =>
+      publicCertificateSchema.parse({ ...publicDetail, hours: undefined }),
+    ).toThrow();
+    expect(() =>
+      publicCertificateSchema.parse({ ...publicDetail, hours: -1 }),
+    ).toThrow();
+  });
+
+  it("refuses a username the backend should never have stored", () => {
+    expect(() =>
+      publicCertificateSchema.parse({ ...publicDetail, volunteerUsername: "Aziza K" }),
+    ).toThrow();
+  });
+
+  it("still requires the id on the volunteer's own certificates", () => {
+    expect(() =>
+      certificateListSchema.parse({ items: [publicSummary], total: 1 }),
+    ).toThrow();
+    expect(() => certificateDetailSchema.parse(publicDetail)).toThrow();
+    expect(
+      certificateDetailSchema.parse({
+        ...publicDetail,
+        id: "30000000-0000-4000-8000-000000000001",
+      }).id,
+    ).toBe("30000000-0000-4000-8000-000000000001");
   });
 });
